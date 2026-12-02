@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+/* Colour tokens. One accent, neutral greys, light and dark. */
+:root {
+  --qc-bg: #ffffff;
+  --qc-sidebar: #f7f7f8;
+  --qc-hover: rgb(0 0 0 / 0.05);
+  --qc-fg: #1d1d1f;
+  --qc-fg-muted: #6e6e73;
+  --qc-fg-faint: #a1a1a6;
+  --qc-surface: rgb(255 255 255 / 0.55);
+  --qc-surface-strong: rgb(255 255 255 / 0.85);
+  --qc-bubble: #f0f0f2;
+  --qc-border: rgb(0 0 0 / 0.1);
+  --qc-code: #1f2023;
+  --qc-accent: #2f6fe4;
+  --qc-danger: #c93a32;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --qc-bg: #1e1e20;
+    --qc-sidebar: #18181a;
+    --qc-hover: rgb(255 255 255 / 0.06);
+    --qc-fg: #f5f5f7;
+    --qc-fg-muted: #a1a1a6;
+    --qc-fg-faint: #6e6e73;
+    --qc-surface: rgb(30 30 32 / 0.45);
+    --qc-surface-strong: rgb(44 44 46 / 0.85);
+    --qc-bubble: #2c2c2f;
+    --qc-border: rgb(255 255 255 / 0.12);
+    --qc-code: #111214;
+    --qc-accent: #5b8ff0;
+    --qc-danger: #ff6b5f;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  /* Transparent so the panel's rounded corners show; each window root paints an opaque --qc-bg. */
+  background: transparent;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--qc-fg);
+  font-size: 14.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+.qc-selectable {
+  user-select: text;
+  cursor: text;
+}
+
+.qc-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.qc-scroll::-webkit-scrollbar-thumb {
+  background: var(--qc-border);
+  border-radius: 4px;
+}
+
+/* Markdown in assistant answers */
+.qc-md > :first-child {
+  margin-top: 0;
+}
+.qc-md > :last-child {
+  margin-bottom: 0;
+}
+.qc-md p,
+.qc-md ul,
+.qc-md ol,
+.qc-md pre,
+.qc-md table,
+.qc-md blockquote {
+  margin: 0 0 0.7em;
+}
+.qc-md ul,
+.qc-md ol {
+  padding-left: 1.3em;
+}
+.qc-md ul {
+  list-style: disc;
+}
+.qc-md ol {
+  list-style: decimal;
+}
+.qc-md li + li {
+  margin-top: 0.2em;
+}
+.qc-md h1,
+.qc-md h2,
+.qc-md h3 {
+  font-weight: 600;
+  margin: 1em 0 0.4em;
+  line-height: 1.3;
+}
+.qc-md h1 {
+  font-size: 1.25em;
+}
+.qc-md h2 {
+  font-size: 1.12em;
+}
+.qc-md h3 {
+  font-size: 1em;
+}
+.qc-md a {
+  color: var(--qc-accent);
+  text-decoration: none;
+}
+.qc-md a:hover {
+  text-decoration: underline;
+}
+.qc-md code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--qc-bubble);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+}
+.qc-md pre {
+  background: var(--qc-code);
+  color: #e8e8ea;
+  border-radius: 10px;
+  padding: 0.8em 1em;
+  overflow-x: auto;
+}
+.qc-md pre code {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+.qc-md table {
+  border-collapse: collapse;
+  font-size: 0.93em;
+}
+.qc-md th,
+.qc-md td {
+  border: 1px solid var(--qc-border);
+  padding: 0.3em 0.6em;
+  text-align: left;
+}
+.qc-md blockquote {
+  border-left: 3px solid var(--qc-border);
+  padding-left: 0.8em;
+  color: var(--qc-fg-muted);
+}
+
+@keyframes qc-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.qc-shimmer {
+  background: linear-gradient(90deg, var(--qc-fg-faint) 25%, var(--qc-fg) 50%, var(--qc-fg-faint) 75%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: qc-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qc-shimmer {
+    animation: none;
+    color: var(--qc-fg-muted);
+  }
+}
