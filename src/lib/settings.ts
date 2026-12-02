@@ -54,3 +54,23 @@ export function saveSettings(settings: Settings): void {
 export function normaliseGatewayUrl(url: string): string {
   return url.trim().replace(/\/+$/, "").replace(/\/v1$/, "");
 }
+
+/**
+ * The normalised gateway URL, or an error a person can act on. An empty or relative URL would
+ * otherwise resolve against the app's own origin (`tauri://localhost`) and fail with an
+ * unhelpful "scheme tauri not supported".
+ */
+export function gatewayBaseUrl(url: string): string {
+  const base = normaliseGatewayUrl(url);
+  if (!base) throw new Error("Enter the gateway URL first, for example https://llm.example.com.");
+  let parsed: URL;
+  try {
+    parsed = new URL(base);
+  } catch {
+    throw new Error(`"${base}" is not a URL. Use the full address, for example https://llm.example.com.`);
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    throw new Error("The gateway URL must start with https:// (or http:// for a local gateway).");
+  }
+  return base;
+}

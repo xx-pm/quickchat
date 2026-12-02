@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 
-import { normaliseGatewayUrl, type Settings } from "../lib/settings";
+import { gatewayBaseUrl, type Settings } from "../lib/settings";
 
 export type FetchLike = typeof fetch;
 
@@ -15,7 +15,7 @@ export function fetchFor(settings: Settings): FetchLike {
  */
 export function createGatewayClient(settings: Settings, virtualKey: string): Anthropic {
   return new Anthropic({
-    baseURL: normaliseGatewayUrl(settings.gatewayUrl),
+    baseURL: gatewayBaseUrl(settings.gatewayUrl),
     authToken: virtualKey,
     // Local single-user app; the key comes from the user's own Keychain.
     dangerouslyAllowBrowser: true,
@@ -26,7 +26,7 @@ export function createGatewayClient(settings: Settings, virtualKey: string): Ant
 
 /** Model aliases the gateway exposes for this key (`GET /v1/models`). */
 export async function listGatewayModels(settings: Settings, virtualKey: string): Promise<string[]> {
-  const res = await fetchFor(settings)(`${normaliseGatewayUrl(settings.gatewayUrl)}/v1/models`, {
+  const res = await fetchFor(settings)(`${gatewayBaseUrl(settings.gatewayUrl)}/v1/models`, {
     headers: { Authorization: `Bearer ${virtualKey}` },
   });
   if (!res.ok) throw new Error(`Gateway answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
