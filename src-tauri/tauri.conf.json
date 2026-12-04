@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Quickchat",
   "version": "0.0.1",
-  "identifier": "dev.quickchat.app",
+  "identifier": "io.github.xx-pm.quickchat",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",

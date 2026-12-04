@@ -86,7 +86,7 @@ Closing the main window only hides it. Click the Dock icon to bring it back, and
 
 - **No backend, no telemetry.** Quickchat only talks to the gateway URL you configure and, for web search, to `api.tavily.com`.
 - **Keys in the Keychain.** The gateway key and the Tavily key are stored in the macOS Keychain (service `Quickchat`, accounts `litellm_key` and `tavily_key`). They never touch disk in plain text, logs, or the database. Quickchat reads and writes them through Apple's `security` tool, so unsigned builds work without a Keychain prompt after every rebuild. The trade-off: other programs running as your user can read these two items through the same tool without a prompt.
-- **Local history.** Chats are stored in `~/Library/Application Support/dev.quickchat.app/quickchat.db`. Delete a chat in the sidebar, or delete the file to remove everything.
+- **Local history.** Chats are stored in `~/Library/Application Support/io.github.xx-pm.quickchat/quickchat.db`. Delete a chat in the sidebar, or delete the file to remove everything.
 - **What leaves your Mac:** your messages, attached images, and search results go to your gateway (and from there to the model provider it routes to). Search queries go to Tavily.
 
 ## How it works

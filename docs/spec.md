@@ -392,7 +392,7 @@ Migration 1 (built) creates `conversations` and `messages`. `ui_resources` follo
 
 Images are stored inline as base64 in `api` for now. Before the history grows large, they move to files in the app data folder with a reference in `api` (open task for M1).
 
-The database lives in `~/Library/Application Support/dev.quickchat.app/quickchat.db`. Settings (without secrets) are in the web view's localStorage during the spike and move to a JSON file in M1.
+The database lives in `~/Library/Application Support/io.github.xx-pm.quickchat/quickchat.db`. Settings (without secrets) are in the web view's localStorage during the spike and move to a JSON file in M1.
 
 ### 8.9 Security and privacy
 
