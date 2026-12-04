@@ -125,6 +125,24 @@ body {
 .qc-md a:hover {
   text-decoration: underline;
 }
+/* Web search citations: [n] in the answer, rendered as a small number linking to source n. */
+.qc-md a.qc-cite {
+  display: inline-block;
+  min-width: 1.45em;
+  margin: 0 0.1em;
+  padding: 0 0.35em;
+  border-radius: 0.7em;
+  background: var(--qc-bubble);
+  color: var(--qc-fg-muted);
+  font-size: 0.72em;
+  line-height: 1.45em;
+  text-align: center;
+  vertical-align: 0.25em;
+}
+.qc-md a.qc-cite:hover {
+  color: var(--qc-accent);
+  text-decoration: none;
+}
 .qc-md code {
   font-family: var(--font-mono);
   font-size: 0.88em;

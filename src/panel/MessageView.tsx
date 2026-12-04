@@ -1,16 +1,19 @@
 import { openUrl } from "@tauri-apps/plugin-opener";
-import { memo, type ReactElement } from "react";
-import ReactMarkdown, { type Components } from "react-markdown";
+import { memo, useMemo, type ReactElement } from "react";
+import ReactMarkdown, { type Components, type Options } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import type { AssistantMessage, ChatMessage, SearchStep, TurnMetrics } from "../chat/types";
 import type { Source } from "../tools/webSearch";
+import { remarkCitations } from "./citations";
 import { SearchIcon } from "./icons";
 
 const markdownComponents: Components = {
-  a: ({ href, children }) => (
+  a: ({ href, title, className, children }) => (
     <a
       href={href}
+      title={title}
+      className={className}
       onClick={(e) => {
         e.preventDefault();
         if (href) void openUrl(href);
@@ -21,11 +24,20 @@ const markdownComponents: Components = {
   ),
 };
 
+const NO_SOURCES: Source[] = [];
+
 /** Memoised so finished answers do not re-render while a new one streams. */
-const Markdown = memo(function Markdown({ text }: { text: string }): ReactElement {
+const Markdown = memo(function Markdown({
+  text,
+  sources = NO_SOURCES,
+}: {
+  text: string;
+  sources?: Source[];
+}): ReactElement {
+  const plugins = useMemo<Options["remarkPlugins"]>(() => [remarkGfm, [remarkCitations, sources]], [sources]);
   return (
     <div className="qc-md qc-selectable">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+      <ReactMarkdown remarkPlugins={plugins} components={markdownComponents}>
         {text}
       </ReactMarkdown>
     </div>
@@ -120,7 +132,7 @@ function AssistantView({ m }: { m: AssistantMessage }): ReactElement {
         </div>
       )}
       {waiting && !m.thinking && <div className="qc-shimmer text-[13px]">Working…</div>}
-      {m.text && <Markdown text={m.text} />}
+      {m.text && <Markdown text={m.text} sources={m.sources} />}
       {m.sources.length > 0 && !streaming && <SourceChips sources={m.sources} />}
       {m.notice && (
         <div className="mt-1.5 text-[12.5px]" style={{ color: "var(--qc-fg-muted)" }}>

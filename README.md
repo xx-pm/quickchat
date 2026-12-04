@@ -22,7 +22,7 @@ It talks to your own model gateway. There is no Quickchat account, no backend, a
 - **Screenshots in one step.** <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> opens the native region selection and attaches the capture. Paste (<kbd>⌘</kbd> <kbd>V</kbd>) and drag and drop work too. Images are downscaled before upload, so answers start sooner and cost fewer tokens.
 - **Chat app with history.** A main window with a sidebar of all chats, grouped by date. Every panel chat is saved there as well; <kbd>⌘</kbd> <kbd>↩</kbd> moves a panel chat into the window.
 - **Streaming answers.** Text streams as it is generated, with Markdown, tables, and code blocks. A collapsible "Thinking" section shows the model's reasoning summary when available.
-- **Web search with sources.** A web search tool backed by [Tavily](https://tavily.com). The model decides when to search; sources appear as chips under the answer.
+- **Web search with sources.** A web search tool backed by [Tavily](https://tavily.com). The model decides when to search; citations in the answer link to their source, and sources appear as numbered chips under the answer.
 - **Your gateway, your keys.** Works with an Anthropic-compatible endpoint such as a [LiteLLM](https://github.com/BerriAI/litellm) proxy, so you can use Claude on AWS Bedrock or any other model your gateway routes. Keys are stored in the macOS Keychain.
 - **Small and quick.** Built with [Tauri 2](https://tauri.app): a native shell in Rust and a lightweight React UI, instead of a bundled Chromium.
 

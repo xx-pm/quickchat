@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 
 import { isClaudeModel, type FetchLike } from "../model/gateway";
 import type { Settings } from "../lib/settings";
-import { parseSearchInput, tavilySearch, webSearchTool, type Source } from "../tools/webSearch";
+import { formatResults, parseSearchInput, tavilySearch, webSearchTool, type Source } from "../tools/webSearch";
 import type { SearchStep, TurnMetrics } from "./types";
 
 export const MAX_ROUNDS = 10;
@@ -79,6 +79,8 @@ export async function runTurn(input: TurnInput): Promise<TurnOutcome> {
     }
   };
 
+  // Sources cited in this turn. Index n-1 is citation [n]; the UI gets them in the same order.
+  const cited: Source[] = [];
   for (let round = 0; round < MAX_ROUNDS; round++) {
     callbacks.onRoundStart(round);
     const stream = client.messages.stream(buildParams(settings, history, tools), { signal });
@@ -109,7 +111,7 @@ export async function runTurn(input: TurnInput): Promise<TurnOutcome> {
 
     const calls = message.content.filter((b): b is Anthropic.ToolUseBlock => b.type === "tool_use");
     const results = await Promise.all(
-      calls.map((call) => runTool(call, tavilyKey, fetchImpl, signal, callbacks)),
+      calls.map((call) => runTool(call, tavilyKey, fetchImpl, signal, callbacks, cited)),
     );
     // All results of one round go back in a single user message.
     history.push({ role: "user", content: results });
@@ -123,6 +125,7 @@ async function runTool(
   fetchImpl: FetchLike,
   signal: AbortSignal,
   callbacks: TurnCallbacks,
+  cited: Source[],
 ): Promise<Anthropic.ToolResultBlockParam> {
   if (call.name !== webSearchTool.name || !tavilyKey) {
     return { type: "tool_result", tool_use_id: call.id, is_error: true, content: `Unknown tool: ${call.name}` };
@@ -132,8 +135,11 @@ async function runTool(
     const parsed = parseSearchInput(call.input);
     query = parsed.query;
     callbacks.onStep({ id: call.id, kind: "search", query, status: "running" });
-    const result = await tavilySearch(parsed.query, parsed.maxResults, tavilyKey, fetchImpl, signal);
-    callbacks.onStep({ id: call.id, kind: "search", query, status: "done", resultCount: result.sources.length });
+    const results = await tavilySearch(parsed.query, parsed.maxResults, tavilyKey, fetchImpl, signal);
+    // Number and register in one synchronous step, so parallel searches never hand out the same [n].
+    const result = formatResults(results, cited);
+    cited.push(...result.sources);
+    callbacks.onStep({ id: call.id, kind: "search", query, status: "done", resultCount: result.count });
     callbacks.onSources(result.sources);
     return { type: "tool_result", tool_use_id: call.id, content: result.text };
   } catch (error) {

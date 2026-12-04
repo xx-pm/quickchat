@@ -133,6 +133,7 @@ So the app defines its own `web_search` tool, runs the tool loop itself (it need
 - FR17: Web search is available by default and can be turned off per message (`⌘K` or a toggle in the composer). The model decides whether to search.
 - FR18: While searching, a step line shows the query ("Searching: <query>").
 - FR19: Sources appear as compact chips under the answer and open in the default browser.
+- FR19a: Citations `[n]` in the answer render as small links to source n. Numbers stay unique within one answer, also across several searches, and match the numbered chips.
 
 ### MCP tools
 

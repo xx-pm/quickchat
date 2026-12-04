@@ -25,13 +25,40 @@ describe("formatResults", () => {
       { title: "B", url: "https://b.example", content: "beta" },
     ]);
     expect(out.text).toBe("[1] A\nhttps://a.example\nalpha\n\n[2] B\nhttps://b.example\nbeta");
+    expect(out.count).toBe(2);
     expect(out.sources).toEqual([
       { title: "A", url: "https://a.example" },
       { title: "B", url: "https://b.example" },
     ]);
   });
 
+  test("continues numbering after sources already cited in the turn", () => {
+    const known = [
+      { title: "A", url: "https://a.example" },
+      { title: "B", url: "https://b.example" },
+    ];
+    const out = formatResults(
+      [
+        { title: "C", url: "https://c.example", content: "gamma" },
+        { title: "A again", url: "https://a.example", content: "alpha" },
+      ],
+      known,
+    );
+    expect(out.text).toBe("[3] C\nhttps://c.example\ngamma\n\n[1] A again\nhttps://a.example\nalpha");
+    expect(out.count).toBe(2);
+    expect(out.sources).toEqual([{ title: "C", url: "https://c.example" }]);
+  });
+
+  test("gives a URL that appears twice in one result set a single number", () => {
+    const out = formatResults([
+      { title: "A", url: "https://a.example", content: "one" },
+      { title: "A", url: "https://a.example", content: "two" },
+    ]);
+    expect(out.text).toBe("[1] A\nhttps://a.example\none\n\n[1] A\nhttps://a.example\ntwo");
+    expect(out.sources).toHaveLength(1);
+  });
+
   test("skips results without title or URL", () => {
-    expect(formatResults([{ content: "orphan" }])).toEqual({ text: "No results.", sources: [] });
+    expect(formatResults([{ content: "orphan" }])).toEqual({ text: "No results.", count: 0, sources: [] });
   });
 });

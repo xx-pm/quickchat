@@ -9,10 +9,13 @@ export interface Source {
 
 export interface SearchResult {
   text: string;
+  /** Number of usable results, including ones already cited earlier in the turn. */
+  count: number;
+  /** Sources this result adds to the turn, in citation order. */
   sources: Source[];
 }
 
-interface TavilyResult {
+export interface TavilyResult {
   title?: string;
   url?: string;
   content?: string;
@@ -47,13 +50,25 @@ export function parseSearchInput(input: unknown): { query: string; maxResults: n
   return { query: value.query.trim(), maxResults: Math.min(10, Math.max(1, max)) };
 }
 
-export function formatResults(results: TavilyResult[]): SearchResult {
+/**
+ * Numbers results for the model. Numbers continue after the sources already cited in this turn
+ * (`known`), and a URL found again keeps its first number, so [n] in the answer maps to one source.
+ */
+export function formatResults(results: TavilyResult[], known: readonly Source[] = []): SearchResult {
   const usable = results.filter((r): r is Required<TavilyResult> => Boolean(r.url && r.title));
-  if (usable.length === 0) return { text: "No results.", sources: [] };
-  return {
-    text: usable.map((r, i) => `[${i + 1}] ${r.title}\n${r.url}\n${(r.content ?? "").trim()}`).join("\n\n"),
-    sources: usable.map((r) => ({ title: r.title, url: r.url })),
-  };
+  if (usable.length === 0) return { text: "No results.", count: 0, sources: [] };
+  const numbers = new Map(known.map((s, i) => [s.url, i + 1]));
+  const added: Source[] = [];
+  const blocks = usable.map((r) => {
+    let n = numbers.get(r.url);
+    if (n === undefined) {
+      added.push({ title: r.title, url: r.url });
+      n = known.length + added.length;
+      numbers.set(r.url, n);
+    }
+    return `[${n}] ${r.title}\n${r.url}\n${(r.content ?? "").trim()}`;
+  });
+  return { text: blocks.join("\n\n"), count: usable.length, sources: added };
 }
 
 export async function tavilySearch(
@@ -62,7 +77,7 @@ export async function tavilySearch(
   apiKey: string,
   fetchImpl: FetchLike,
   signal?: AbortSignal,
-): Promise<SearchResult> {
+): Promise<TavilyResult[]> {
   const res = await fetchImpl(TAVILY_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
@@ -73,5 +88,5 @@ export async function tavilySearch(
     throw new Error(`Tavily answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
   }
   const body = (await res.json()) as { results?: TavilyResult[] };
-  return formatResults(body.results ?? []);
+  return body.results ?? [];
 }
