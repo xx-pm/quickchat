@@ -20,7 +20,7 @@ It talks to your own model gateway. There is no Quickchat account, no backend, a
 
 - **Hotkey panel.** <kbd>⌥</kbd> <kbd>Space</kbd> opens a floating panel on the screen with your mouse, above full-screen apps and on every Space. It hides on <kbd>Esc</kbd> or when you click elsewhere, and keeps your draft.
 - **Screenshots in one step.** <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> opens the native region selection and attaches the capture. Paste (<kbd>⌘</kbd> <kbd>V</kbd>) and drag and drop work too. Images are downscaled before upload, so answers start sooner and cost fewer tokens.
-- **Chat app with history.** A main window with a sidebar of all chats, grouped by date. Every panel chat is saved there as well; <kbd>⌘</kbd> <kbd>↩</kbd> moves a panel chat into the window.
+- **Chat app with history.** A main window with a sidebar of all chats, grouped by date. Every panel chat is saved there as well; <kbd>⌘</kbd> <kbd>O</kbd> moves a panel chat into the window.
 - **Streaming answers.** Text streams as it is generated, with Markdown, tables, and code blocks. A collapsible "Thinking" section shows the model's reasoning summary when available.
 - **Web search with sources.** A web search tool backed by [Tavily](https://tavily.com). The model decides when to search; citations in the answer link to their source, and sources appear as numbered chips under the answer.
 - **Your gateway, your keys.** Works with an Anthropic-compatible endpoint such as a [LiteLLM](https://github.com/BerriAI/litellm) proxy, so you can use Claude on AWS Bedrock or any other model your gateway routes. Keys are stored in the macOS Keychain.
@@ -75,6 +75,7 @@ macOS asks for one permission along the way:
 | <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>Space</kbd> | Region screenshot, then the panel (global) |
 | <kbd>↩</kbd> / <kbd>⇧</kbd> <kbd>↩</kbd> | Send / new line |
 | <kbd>Esc</kbd> | Stop the answer, close settings, or hide the panel |
+| <kbd>⌘</kbd> <kbd>O</kbd> | Open the panel chat in the main window |
 | <kbd>⌘</kbd> <kbd>↩</kbd> | Open the panel chat in the main window (empty input) |
 | <kbd>⌘</kbd> <kbd>N</kbd> | New chat |
 | <kbd>⌘</kbd> <kbd>K</kbd> | Toggle web search |

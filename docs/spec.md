@@ -72,7 +72,7 @@ So the app defines its own `web_search` tool, runs the tool loop itself (it need
 1. The user presses `⌥Space` in any app, including a full-screen app.
 2. The panel appears centred in the upper third of the active screen. The input field has focus.
 3. The user types and presses `↩`.
-4. The answer streams into the panel. The panel grows up to a maximum height, then scrolls.
+4. The panel opens to its maximum height when the message is sent, so it does not resize (and flicker) while the answer streams. The answer streams into it and scrolls.
 5. The user presses `Esc` or clicks outside the panel. The panel hides. The previous app gets focus back.
 6. Pressing `⌥Space` again shows the same conversation and any unsent draft.
 
@@ -85,7 +85,7 @@ So the app defines its own `web_search` tool, runs the tool loop itself (it need
 
 ### F3: Continue in the main window
 
-1. In the panel, the user presses `⌘↩` (with empty input) or clicks "Open in window".
+1. In the panel, the user presses `⌘O`, presses `⌘↩` with empty input, or clicks "Open in window".
 2. The main window opens with the same conversation. The panel hides.
 
 ### F4: New conversation
@@ -216,7 +216,8 @@ The look follows the pattern of current Claude and ChatGPT clients: calm, text f
 | `↩` / `⇧↩` | Send / line break | Input |
 | `Esc` | Stop streaming, otherwise hide the panel | Panel |
 | `⌘N` | New conversation | App |
-| `⌘↩` | Open conversation in main window | Panel |
+| `⌘O` | Open conversation in main window | Panel |
+| `⌘↩` | Open conversation in main window (empty input) | Panel |
 | `⌘K` | Toggle web search for the next message | App |
 | `⌘1` to `⌘9` | Switch model | App |
 | `⌘R` | Regenerate last answer | App |

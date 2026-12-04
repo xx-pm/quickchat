@@ -159,7 +159,7 @@ export function Composer(props: ComposerProps): ReactElement {
         <span className="flex items-center gap-3">
           {props.latencyMs !== null && <span title="Hotkey to visible panel">⌥Space {props.latencyMs} ms</span>}
           {props.onOpenInWindow && (
-            <button type="button" onClick={props.onOpenInWindow} className="hover:opacity-80" title="Open in window (⌘↩)">
+            <button type="button" onClick={props.onOpenInWindow} className="hover:opacity-80" title="Open in window (⌘O)">
               Open in window
             </button>
           )}

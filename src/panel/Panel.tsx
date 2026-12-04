@@ -11,6 +11,8 @@ import { SettingsView } from "./SettingsView";
 
 /** A panel conversation idle for longer than this starts fresh on the next show (spec F4). */
 const IDLE_RESET_MS = 30 * 60 * 1000;
+/** Requested height while a conversation shows. Rust caps it at the panel's maximum height. */
+const FULL_HEIGHT = 10_000;
 
 export function Panel(): ReactElement {
   const config = useAppConfig();
@@ -113,21 +115,28 @@ export function Panel(): ReactElement {
       } else if (e.metaKey && e.key === "k") {
         e.preventDefault();
         toggleSearch();
+      } else if (e.metaKey && e.key === "o") {
+        e.preventDefault();
+        openInWindow();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [newConversation, toggleSearch, view]);
+  }, [newConversation, toggleSearch, openInWindow, view]);
 
   const showChat = view === "chat" && chat.messages.length > 0;
 
-  // Size the native window to the content; Rust caps the height and the message list scrolls.
+  // Size the native window: to the content for the composer and settings, to the full height once
+  // a conversation shows. Growing with a streaming answer resized the window on every chunk, and
+  // the panel flickered. Rust caps the height and the message list scrolls.
   useLayoutEffect(() => {
     let frame: number | null = null;
     let lastHeight = 0;
     const measure = (): void => {
       frame = null;
-      const height = (contentRef.current?.offsetHeight ?? 0) + (bottomRef.current?.offsetHeight ?? 0);
+      const height = showChat
+        ? FULL_HEIGHT
+        : (contentRef.current?.offsetHeight ?? 0) + (bottomRef.current?.offsetHeight ?? 0);
       if (height !== lastHeight) {
         lastHeight = height;
         void native.resizePanel(height);
