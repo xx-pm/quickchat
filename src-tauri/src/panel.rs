@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition};
+use tauri::{AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, Monitor};
 use tauri_nspanel::{
     CollectionBehavior, ManagerExt, PanelLevel, StyleMask, WebviewWindowExt, tauri_panel,
 };
@@ -30,9 +30,9 @@ tauri_panel! {
 
 pub struct PanelState {
     pub hide_on_blur: AtomicBool,
-    /// Top-left corner chosen when the panel was last shown. Resizing keeps it fixed,
-    /// so the panel grows downwards.
-    pub top_left: Mutex<Option<PhysicalPosition<i32>>>,
+    /// Top-left corner (logical points) chosen when the panel was last shown. Resizing keeps
+    /// it fixed, so the panel grows downwards.
+    pub top_left: Mutex<Option<LogicalPosition<f64>>>,
 }
 
 #[derive(Clone, Serialize)]
@@ -107,27 +107,59 @@ pub fn toggle(app: &AppHandle, hotkey_ms: Option<u64>) {
     }
 }
 
+/// Places the panel horizontally centred, near the top of the screen under the mouse.
+///
+/// Everything here is in logical points, the coordinate space AppKit uses. Tauri's physical
+/// coordinates mix scale factors on macOS: `cursor_position` scales by the primary screen,
+/// `Monitor::position` by its own screen, and `set_position(Physical)` by the screen the panel
+/// is on now. With a Retina and a non-Retina display that put the panel on the wrong screen or
+/// half off it.
 fn position_on_cursor_screen(app: &AppHandle) {
     let Some(window) = app.get_webview_window(PANEL_LABEL) else {
         return;
     };
-    let monitor = app
-        .cursor_position()
-        .ok()
-        .and_then(|c| app.monitor_from_point(c.x, c.y).ok().flatten())
-        .or_else(|| window.primary_monitor().ok().flatten());
-    let (Some(monitor), Ok(size)) = (monitor, window.outer_size()) else {
+    let Some((origin, size)) = cursor_screen(app).map(|m| logical_bounds(&m)) else {
         return;
     };
-    let origin = monitor.position();
-    let screen = monitor.size();
-    let x = origin.x + (screen.width as i32 - size.width as i32) / 2;
-    let y = origin.y + (screen.height as f64 * TOP_OFFSET_RATIO) as i32;
-    let top_left = PhysicalPosition::new(x, y);
+    let top_left = LogicalPosition::new(
+        (origin.x + (size.width - PANEL_WIDTH) / 2.0).round(),
+        (origin.y + size.height * TOP_OFFSET_RATIO).round(),
+    );
     let _ = window.set_position(top_left);
     if let Ok(mut stored) = app.state::<PanelState>().top_left.lock() {
         *stored = Some(top_left);
     }
+}
+
+/// The screen under the mouse, or the primary screen.
+fn cursor_screen(app: &AppHandle) -> Option<Monitor> {
+    let primary = app.primary_monitor().ok().flatten();
+    let cursor = app
+        .cursor_position()
+        .ok()
+        .zip(primary.as_ref())
+        .map(|(c, p)| {
+            // tao converts the AppKit mouse location with the primary screen's scale factor.
+            c.to_logical::<f64>(p.scale_factor())
+        });
+    let under_cursor = cursor.and_then(|c| {
+        app.available_monitors().ok()?.into_iter().find(|m| {
+            let (origin, size) = logical_bounds(m);
+            c.x >= origin.x
+                && c.x < origin.x + size.width
+                && c.y >= origin.y
+                && c.y < origin.y + size.height
+        })
+    });
+    under_cursor.or(primary)
+}
+
+fn logical_bounds(monitor: &Monitor) -> (LogicalPosition<f64>, LogicalSize<f64>) {
+    let scale = monitor.scale_factor();
+    (
+        monitor.position().to_logical(scale),
+        monitor.size().to_logical(scale),
+    )
 }
 
 // Synchronous commands run on the main thread, which AppKit requires.
