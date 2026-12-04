@@ -84,11 +84,13 @@ export function Panel(): ReactElement {
     if (path) await addCapture(path);
   }, [addCapture]);
 
+  const { reset } = chat;
+  const { clear } = files;
   const newConversation = useCallback(() => {
-    chat.reset();
-    files.clear();
+    reset();
+    clear();
     setView("chat");
-  }, [chat, files]);
+  }, [reset, clear]);
 
   const toggleSearch = useCallback(() => config.update({ webSearch: !settings.webSearch }), [config, settings.webSearch]);
 

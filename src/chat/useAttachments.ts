@@ -1,4 +1,4 @@
-import { useCallback, useState, type ClipboardEvent, type DragEvent } from "react";
+import { useCallback, useMemo, useState, type ClipboardEvent, type DragEvent } from "react";
 
 import { imageFiles, prepareImage, type PreparedImage } from "../images/prepare";
 
@@ -33,24 +33,34 @@ export function useAttachments(): Attachments {
     [add],
   );
 
-  return {
-    attachments,
-    error,
-    setError,
-    add,
-    remove: (index) => setAttachments((a) => a.filter((_, i) => i !== index)),
-    clear: () => setAttachments([]),
-    onPaste: (e) => {
+  const remove = useCallback((index: number) => setAttachments((a) => a.filter((_, i) => i !== index)), []);
+  const clear = useCallback(() => setAttachments([]), []);
+
+  const onPaste = useCallback(
+    (e: ClipboardEvent<HTMLElement>) => {
       const files = imageFiles(e.clipboardData.items);
       if (files.length === 0) return;
       e.preventDefault();
       addFiles(files);
     },
-    onDrop: (e) => {
+    [addFiles],
+  );
+
+  const onDrop = useCallback(
+    (e: DragEvent<HTMLElement>) => {
       const files = imageFiles(e.dataTransfer.files);
       if (files.length === 0) return;
       e.preventDefault();
       addFiles(files);
     },
-  };
+    [addFiles],
+  );
+
+  // Callers put these functions in effect dependencies, so they must keep their identity across
+  // renders. A new `clear` per render made the main window's subscribe effect rerun after every
+  // render, which reloaded the chat list in an endless loop.
+  return useMemo(
+    () => ({ attachments, error, setError, add, remove, clear, onPaste, onDrop }),
+    [attachments, error, add, remove, clear, onPaste, onDrop],
+  );
 }
